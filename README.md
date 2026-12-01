@@ -732,3 +732,17 @@ Novidades:
 - Correção no cartão de material
 - Correção do foco nos ajustes
 
+### 25/11 — quarta-feira — Adição de dialeto personalizado e lançamento da v0.3.3-beta (~5h)
+
+**Novidade:**
+
+- Dialeto personalizado por perfil
+
+**Alterações:**
+
+- Botões da barra de reprodução agora com ícones preenchidos
+- Exemplo de `machining_03_drilling_grid` reescrito com ciclos `G82` e `G83`
+
+**Correções:**
+
+- "Salvar como" não colocava o arquivo nos recentes nem reabria ao iniciar
