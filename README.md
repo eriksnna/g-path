@@ -5,8 +5,74 @@
 </p>
 
 <p align="center">
-  <a href="#português">Português</a> · <a href="#english">English</a>
+  <a href="#português">Português</a></a>
 </p>
+
+3D visualization and simulation tool for G-code programs, for machining and deposition (WAAM).
+
+> 🔎 The simulation is a visual check and does not replace a dry run on the machine.
+
+### Installation
+
+1. Download the latest `.zip` from the [**Releases**](https://github.com/eriksnna/g-path/releases) tab;
+2. Extract the whole folder;
+3. Run `G-Path.exe`. No Python or other dependency is needed.
+
+> ⚠️ On first run, Windows may show a SmartScreen warning ("Windows protected your PC"), since the executable is not digitally signed yet. Click **"More info" → "Run anyway"**.
+
+### How to use
+
+1. On the start screen, **open a G-code file**, pick a **recent** one, **drag a file** into the window or **start from scratch** in the editor;
+2. Use the playback bar to simulate the toolpath. The readout in the viewer corner shows the position, the feed and whether the process is on;
+3. Choose the **mode** (Machining or Deposition) in the header. The side panel shows the statistics for each mode;
+4. The **validation** panel lists the program's issues. Click one to jump to its line;
+5. In **Settings**, configure the machine profile: mode, dialect, travel limits and feeds.
+
+If the file uses codes from another dialect (for example, M8/M9 to turn the arc on and off), G-Path suggests switching.
+
+| Shortcut | Action |
+|---|---|
+| Space | Play or pause |
+| ← → | Previous or next move |
+| Shift + ← → | Previous or next layer |
+| Home / End | Go to start or end |
+| Ctrl + Enter | Apply the editor code |
+| Ctrl + S | Save |
+
+### Examples
+
+The `examples/` folder (included in the `.zip`) has 10 ready-made programs:
+
+| File | What it shows |
+|---|---|
+| `machining_01_face_milling.nc` | Zigzag passes |
+| `machining_02_contour_with_hole.nc` | Contour and hole at different depths |
+| `machining_03_drilling_grid.nc` | Drilling with `G82` and `G83` cycles |
+| `machining_04_circles_g2_g3.nc` | Arcs with I/J |
+| `machining_05_pocket_in_passes.nc` | Variables, sub-routine, and repetitiono |
+| `machining_06_inches_incremental.nc` | Inches (G20) and incremental (G91) |
+| `waam_01_straight_wall.nc` | 4-layer wall |
+| `waam_02_rectangular_frame.nc` | Closed frame in layers |
+| `waam_03_cylinder_in_layers.nc` | Cylindrical wall with sub-routine |
+| `waam_04_dots_arc_m8_m9.nc` | Point-by-point deposition, M8/M9 dialect |
+
+- 10 example files (6 machining programs, four WAAM deposition programs), with comments in each file in english and portuguese.
+
+### Running from source
+
+Works on Windows, Linux and macOS, with Python 3.14.7 or newer:
+
+`pip install -r requirements.txt`
+`cd src`
+`python main.py`
+
+
+Tests: `pip install -r requirements-dev.txt` and `python -m pytest`, inside `src/`.
+
+### Credits and license
+
+G-Path is distributed under the [MIT](LICENSE) license. Third-party libraries: see [THIRD-PARTY-LICENSES.txt](THIRD-PARTY-LICENSES.txt).
+Icons: [Phosphor Icons](https://phosphoricons.com) — MIT License, © Phosphor Icons.
 
 ## Português
 
@@ -76,80 +142,10 @@ Testes: `pip install -r requirements-dev.txt` e `python -m pytest`, dentro de `s
 G-Path é distribuído sob a licença [MIT](LICENSE). Bibliotecas de terceiros: veja [THIRD-PARTY-LICENSES.txt](THIRD-PARTY-LICENSES.txt).
 Ícones: [Phosphor Icons](https://phosphoricons.com) — MIT License, © Phosphor Icons.
 
-## English
-
-3D visualization and simulation tool for G-code programs, for machining and deposition (WAAM).
-
-> 🔎 The simulation is a visual check and does not replace a dry run on the machine.
-
-### Installation
-
-1. Download the latest `.zip` from the [**Releases**](https://github.com/eriksnna/g-path/releases) tab;
-2. Extract the whole folder;
-3. Run `G-Path.exe`. No Python or other dependency is needed.
-
-> ⚠️ On first run, Windows may show a SmartScreen warning ("Windows protected your PC"), since the executable is not digitally signed yet. Click **"More info" → "Run anyway"**.
-
-### How to use
-
-1. On the start screen, **open a G-code file**, pick a **recent** one, **drag a file** into the window or **start from scratch** in the editor;
-2. Use the playback bar to simulate the toolpath. The readout in the viewer corner shows the position, the feed and whether the process is on;
-3. Choose the **mode** (Machining or Deposition) in the header. The side panel shows the statistics for each mode;
-4. The **validation** panel lists the program's issues. Click one to jump to its line;
-5. In **Settings**, configure the machine profile: mode, dialect, travel limits and feeds.
-
-If the file uses codes from another dialect (for example, M8/M9 to turn the arc on and off), G-Path suggests switching.
-
-| Shortcut | Action |
-|---|---|
-| Space | Play or pause |
-| ← → | Previous or next move |
-| Shift + ← → | Previous or next layer |
-| Home / End | Go to start or end |
-| Ctrl + Enter | Apply the editor code |
-| Ctrl + S | Save |
-
-### Examples
-
-The `examples/` folder (included in the `.zip`) has 10 ready-made programs:
-
-| File | What it shows |
-|---|---|
-| `machining_01_face_milling.nc` | Zigzag passes |
-| `machining_02_contour_with_hole.nc` | Contour and hole at different depths |
-| `machining_03_drilling_grid.nc` | Drilling with `G82` and `G83` cycles |
-| `machining_04_circles_g2_g3.nc` | Arcs with I/J |
-| `machining_05_pocket_in_passes.nc` | Variables, sub-routine, and repetitiono |
-| `machining_06_inches_incremental.nc` | Inches (G20) and incremental (G91) |
-| `waam_01_straight_wall.nc` | 4-layer wall |
-| `waam_02_rectangular_frame.nc` | Closed frame in layers |
-| `waam_03_cylinder_in_layers.nc` | Cylindrical wall with sub-routine |
-| `waam_04_dots_arc_m8_m9.nc` | Point-by-point deposition, M8/M9 dialect |
-
-- 10 arquivos de exemplo (6 de usinagem, 4 de deposição WAAM), com comentários em português e inglês
-
-- 10 example files (6 machining programs, four WAAM deposition programs), with comments in each file in english and portuguese.
-
-### Running from source
-
-Works on Windows, Linux and macOS, with Python 3.14.7 or newer:
-
-`pip install -r requirements.txt`
-`cd src`
-`python main.py`
-
-
-Tests: `pip install -r requirements-dev.txt` and `python -m pytest`, inside `src/`.
-
-### Credits and license
-
-G-Path is distributed under the [MIT](LICENSE) license. Third-party libraries: see [THIRD-PARTY-LICENSES.txt](THIRD-PARTY-LICENSES.txt).
-Icons: [Phosphor Icons](https://phosphoricons.com) — MIT License, © Phosphor Icons.
-
 <!-- TODO: gifs de uso aqui — abrir arquivo, reprodução da simulação, troca de modo/idioma -->
 
 <details>
-<summary><b>Diário de desenvolvimento 🤠👇</b></summary>
+<summary><b>DevLog // Diário de desenvolvimento 🤠👇</b></summary>
 
 ### 21/07 — terça-feira — Definição do projeto (~6h)
 
