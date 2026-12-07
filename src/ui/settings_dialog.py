@@ -87,15 +87,17 @@ class _ProfilesPage(QWidget):
         parent: QWidget | None = None,
     ) -> None:
         super().__init__(parent)
-        self._profiles: list[MachineProfile] = list(profiles) if profiles else default_profiles()
-        self._active: MachineProfile = active_profile or self._profiles[0]
+        # os perfis só mudam quando o usuário salva
+        originals = list(profiles) if profiles else default_profiles()
+        start_row = originals.index(active_profile) if active_profile in originals else 0
+        self._profiles: list[MachineProfile] = [profile.clone() for profile in originals]
+        self._active: MachineProfile = self._profiles[start_row]
         self._spinboxes: dict[str, tuple[QDoubleSpinBox, QDoubleSpinBox]] = {}
         self._loading = False
 
         self._profile_combo = ComboBox()
         for profile in self._profiles:
             self._profile_combo.addItem(profile.name)
-        start_row = self._profiles.index(self._active) if self._active in self._profiles else 0
         self._profile_combo.setCurrentIndex(start_row)
         self._profile_combo.currentIndexChanged.connect(self._on_profile_selected)
         add_button = QPushButton(tr("btn_save_as_profile"))
@@ -492,6 +494,7 @@ class SettingsDialog(QDialog):
         super().__init__(parent)
         self.setWindowTitle(tr("settings_title"))
         self.restart_wanted = False
+        self._profiles_edited = False
         self.resize(*DIALOG_SIZE)
 
         self._nav = QListWidget()
@@ -506,6 +509,7 @@ class SettingsDialog(QDialog):
         self._pages = QStackedWidget()
         self._profiles_page = _ProfilesPage(profiles or default_profiles(), active_profile)
         self._profiles_page.changed.connect(self.profile_changed.emit)
+        self._profiles_page.changed.connect(self._mark_profiles_edited)
         self._appearance_page = _AppearancePage()
         self._appearance_page.restart_requested.connect(self._on_restart_requested)
         for page in (self._profiles_page, _ShortcutsPage(), self._appearance_page, _AboutPage()):
@@ -516,12 +520,18 @@ class SettingsDialog(QDialog):
         body.addWidget(self._nav)
         body.addWidget(self._pages, stretch=1)
 
-        close_button = QPushButton(tr("btn_close"))
-        close_button.clicked.connect(self.accept)
-        close_button.setFocus()
+        cancel_button = QPushButton(tr("btn_cancel"))
+        cancel_button.clicked.connect(self.reject)
+        save_button = QPushButton(tr("btn_save"))
+        save_button.setObjectName("dialogPrimary")
+        save_button.clicked.connect(self.accept)
+        # sem isso o foco cai no seletor de perfil, e o anel laranja parece seleção ou erro
+        cancel_button.setFocus()
         button_row = QHBoxLayout()
+        button_row.setSpacing(SPACE_SM)
         button_row.addStretch(1)
-        button_row.addWidget(close_button)
+        button_row.addWidget(cancel_button)
+        button_row.addWidget(save_button)
 
         root = QVBoxLayout(self)
         root.setContentsMargins(SPACE_XXL, SPACE_XXL, SPACE_XXL, SPACE_XL)
@@ -543,6 +553,24 @@ class SettingsDialog(QDialog):
     def accept(self) -> None:
         self._save_language()
         super().accept()
+
+    def reject(self) -> None:
+        """cancelar, Esc ou o X da janela: com algo alterado, pergunta antes de descartar."""
+        if self._has_changes():
+            answer = QMessageBox.question(
+                self, tr("confirm_discard_title"), tr("confirm_discard_text"),
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                QMessageBox.StandardButton.No,
+            )
+            if answer != QMessageBox.StandardButton.Yes:
+                return
+        super().reject()
+
+    def _mark_profiles_edited(self) -> None:
+        self._profiles_edited = True
+
+    def _has_changes(self) -> bool:
+        return self._profiles_edited or self._appearance_page.selected_language() != _saved_language()
 
     def _on_restart_requested(self) -> None:
         self.restart_wanted = True

@@ -1,8 +1,8 @@
-"""Verificações de segurança antes de interpretar um arquivo G-code.
+"""verificações de segurança antes de interpretar um arquivo G-code.
 
-G-code é entrada não confiável: pode vir de qualquer origem. Este módulo recusa
+G-code é entrada não confiável: pode vir de qualquer origem. o módulo recusa
 arquivos fora de limites razoáveis antes que o parser/expander gastem memória ou
-tempo com eles. Não depende de Qt.
+tempo com eles.
 """
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""Textos da interface em português, inglês e italiano. Pra adicionar um idioma novo,
+"""textos da interface em português, inglês e italiano. paar adicionar um idioma novo,
 copie um dos dicionários abaixo e traduza os valores — as CHAVES (lado esquerdo)
 nunca mudam, são o que o resto do código usa pra pedir o texto."""
 from __future__ import annotations
@@ -280,7 +280,8 @@ _STRINGS: dict[str, dict[str, str]] = {
     "label_default_feed": {PT_BR: "Avanço padrão:", EN: "Default feed:", IT: "Avanzamento predefinito:"},
     "label_min_feed": {PT_BR: "Avanço mínimo:", EN: "Minimum feed:", IT: "Avanzamento minimo:"},
     "label_arc_resolution": {PT_BR: "Resolução de arco:", EN: "Arc resolution:", IT: "Risoluzione dell'arco:"},
-    "btn_close": {PT_BR: "Fechar", EN: "Close", IT: "Chiudi"},
+    "btn_cancel": {PT_BR: "Cancelar", EN: "Cancel", IT: "Annulla"},
+    "btn_save": {PT_BR: "Salvar", EN: "Save", IT: "Salva"},
     "dialog_new_profile_title": {PT_BR: "Salvar como novo perfil", EN: "Save as new profile", IT: "Salva come nuovo profilo"},
     "dialog_new_profile_label": {PT_BR: "Nome do perfil:", EN: "Profile name:", IT: "Nome del profilo:"},
     "warn_name_used_title": {PT_BR: "Nome em uso", EN: "Name already used", IT: "Nome già in uso"},

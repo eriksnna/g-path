@@ -8,7 +8,7 @@ from pathlib import Path
 from PySide6.QtCore import QEasingCurve, QProcess, QPropertyAnimation, QSettings, Qt, QTimer
 from PySide6.QtGui import QCloseEvent, QIcon
 from PySide6.QtWidgets import (
-    QApplication, QFileDialog, QFrame, QGraphicsOpacityEffect, QHBoxLayout, QLabel, QLayout,
+    QApplication, QDialog, QFileDialog, QFrame, QGraphicsOpacityEffect, QHBoxLayout, QLabel, QLayout,
     QMainWindow, QMessageBox, QPushButton, QScrollArea, QSplitter, QStackedWidget, QVBoxLayout,
     QWidget,
 )
@@ -302,7 +302,8 @@ class MainWindow(QMainWindow):
     def _open_settings(self) -> None:
         """abre a tela de ajustes (perfis: modo, dialeto e limites)."""
         dialog = SettingsDialog(self, profiles=self._profiles, active_profile=self._profile)
-        dialog.exec()
+        if dialog.exec() != QDialog.DialogCode.Accepted:
+            return  # cancelado: os perfis continuam como estavam
         self._profiles = dialog.profiles()
         self._profile = dialog.current_profile()
         save_profiles(self._profiles, self._profile.name)

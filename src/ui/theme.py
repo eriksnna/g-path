@@ -176,6 +176,8 @@ QLabel#kbd {{
     color: {TEXT_PRIMARY}; background: {SURFACE_2}; border: 1px solid {BORDER};
     border-radius: {RADIUS_SM}; padding: 2px 8px; font-family: {FONT_MONO}; font-size: {FONT_SMALL};
 }}
+QPushButton#dialogPrimary {{ background: {ACCENT}; color: {ON_ACCENT}; }}
+QPushButton#dialogPrimary:hover {{ background: {ACCENT_HOVER}; }}
 QPushButton#linkDanger {{ background: transparent; color: {ERROR_COLOR}; padding: 4px 0; font-size: {FONT_SMALL}; }}
 QPushButton#linkDanger:hover {{ text-decoration: underline; }}
 QListWidget#settingsNav::item {{ padding: 8px 12px; margin-bottom: 4px; }}
