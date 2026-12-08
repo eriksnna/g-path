@@ -33,6 +33,7 @@ ARC_STEP_DEG = 5.0        # resolução dos arcos, em graus por segmento
 CUT_WIDTH = 2.0
 RAPID_WIDTH = 1.5
 HEAD_SIZE = 12
+DOT_SIZE = 7
 CAMERA_START_DISTANCE = 200.0
 CAMERA_MARGIN = 1.5
 CAMERA_MIN_DISTANCE = 50.0

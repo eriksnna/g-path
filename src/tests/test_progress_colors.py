@@ -46,3 +46,11 @@ def test_program_with_only_one_kind_of_move():
     colors.update(4)
     assert colors.rapid.shape == (0, 4)
     assert np.array_equal(colors.cut, np.tile(BRIGHT, (8, 1)))
+
+def test_dot_colors_lights_started_and_hides_filtered():
+    from ui.progress_colors import dot_colors
+    dim, bright = np.zeros((4, 4)), np.ones((4, 4))
+    index = np.array([1, 3])
+    assert dot_colors(dim, bright, index, 2).tolist() == [[1, 1, 1, 1], [0, 0, 0, 0]]
+    hidden = np.array([False, True, False, False])
+    assert dot_colors(dim, bright, index, 4, hidden)[:, 3].tolist() == [0.0, 1.0]

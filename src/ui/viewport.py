@@ -11,11 +11,11 @@ from PySide6.QtCore import Qt, Signal
 
 from config import (
     CAMERA_MARGIN, CAMERA_MIN_DISTANCE, CAMERA_START_DISTANCE,
-    CUT_WIDTH, HEAD_SIZE, RAPID_WIDTH, TORCH_HEIGHT, TORCH_RADIUS, 
+    CUT_WIDTH, DOT_SIZE, HEAD_SIZE, RAPID_WIDTH, TORCH_HEIGHT, TORCH_RADIUS, 
     WIRE_STICKOUT, WIRE_WIDTH_PX, ZOOM_MIN_DISTANCE, ZOOM_STEP,
 )
 from core.layers import filter_layers, layer_indices
-from ui.progress_colors import ProgressColors
+from ui.progress_colors import ProgressColors, dot_colors
 from core.toolpath import Snapshot, Toolpath, interleave
 from ui.theme import (
     ARC_HEAD_COLOR, BACKGROUND, BRIGHT_CUT, BRIGHT_RAPID, CUT_DEPTH_ALPHA, DEPTH_STOPS,
@@ -73,6 +73,9 @@ class ToolpathView(gl.GLViewWidget):
         self._cut_item: gl.GLLinePlotItem | None = None
         self._rapid_item: gl.GLLinePlotItem | None = None
         self._head: gl.GLScatterPlotItem | None = None
+        self._dot_item: gl.GLScatterPlotItem | None = None
+        self._dot_index = np.empty(0, dtype=int)
+        self._hidden: np.ndarray | None = None
 
         self._colors: ProgressColors | None = None
         self._colors_dirty = True 
@@ -110,6 +113,7 @@ class ToolpathView(gl.GLViewWidget):
 
         self._cut_item = self._make_line(toolpath, toolpath.is_cut, CUT_WIDTH)
         self._rapid_item = self._make_line(toolpath, ~toolpath.is_cut, RAPID_WIDTH)
+        self._dot_item = self._make_dots(toolpath)
         self._head = gl.GLScatterPlotItem(
             pos=toolpath.starts[:1], size=HEAD_SIZE, color=HEAD_COLOR,
         )
@@ -117,10 +121,10 @@ class ToolpathView(gl.GLViewWidget):
         self._fit_camera(toolpath)
 
     def clear(self) -> None:
-        for item in (self._cut_item, self._rapid_item, self._head):
+        for item in (self._cut_item, self._rapid_item, self._dot_item, self._head):
             if item is not None:
                 self.removeItem(item)
-        self._cut_item = self._rapid_item = self._head = None
+        self._cut_item = self._rapid_item = self._dot_item = self._head = None
         self._toolpath = None
         self._snapshot = None
         self._torch_item.setVisible(False)
@@ -133,6 +137,18 @@ class ToolpathView(gl.GLViewWidget):
         item = gl.GLLinePlotItem(
             pos=points, color=np.zeros((len(points), 4)),
             width=width, antialias=True, mode="lines",
+        )
+        self.addItem(item)
+        return item
+
+    def _make_dots(self, toolpath: Toolpath):
+        """esperas com o processo ligado têm comprimento zero: a linha não as mostra, então viram pontos."""
+        self._dot_index = np.flatnonzero(toolpath.is_cut & toolpath.is_dwell)
+        if not self._dot_index.size:
+            return None
+        item = gl.GLScatterPlotItem(
+            pos=toolpath.ends[self._dot_index], size=DOT_SIZE,
+            color=np.zeros((self._dot_index.size, 4)), pxMode=True,
         )
         self.addItem(item)
         return item
@@ -168,12 +184,12 @@ class ToolpathView(gl.GLViewWidget):
         if self._colors_dirty:
             # cores do zero: novo programa, troca do colorir por profundidade ou do filtro de camada
             self._colors_dirty = False
-            hidden = None if self._layer_filter is None else self._filter_layer_of != self._layer_filter
-            self._colors = ProgressColors(self._is_cut, self._dim, self._bright, hidden)
+            self._hidden = None if self._layer_filter is None else self._filter_layer_of != self._layer_filter
+            self._colors = ProgressColors(self._is_cut, self._dim, self._bright, self._hidden)
             self._colors.update(snapshot.started)
-            self._push_colors()
+            self._push_colors(snapshot.started)
         elif self._colors.update(snapshot.started):
-            self._push_colors()
+            self._push_colors(snapshot.started)
 
         if self._head is not None:
             color = ARC_HEAD_COLOR if snapshot.active else HEAD_COLOR
@@ -197,11 +213,15 @@ class ToolpathView(gl.GLViewWidget):
         self._wire_item.setData(pos=np.array([tip, head]))
         self._wire_item.setVisible(True)
 
-    def _push_colors(self) -> None:
+    def _push_colors(self, started: int) -> None:
         if self._cut_item is not None:
             self._cut_item.setData(color=self._colors.cut)
         if self._rapid_item is not None:
             self._rapid_item.setData(color=self._colors.rapid)
+        if self._dot_item is not None:
+            self._dot_item.setData(color=dot_colors(
+                self._dim, self._bright, self._dot_index, started, self._hidden,
+            ))
 
     def _redraw(self) -> None:
         if self._snapshot is not None:

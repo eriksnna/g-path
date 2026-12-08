@@ -42,3 +42,11 @@ class ProgressColors:
 
 def _per_vertex(colors: np.ndarray) -> np.ndarray:
     return np.repeat(colors, VERTICES_PER_MOVE, axis=0)
+
+def dot_colors(dim: np.ndarray, bright: np.ndarray, index: np.ndarray, started: int,
+               hidden: np.ndarray | None = None) -> np.ndarray:
+    """cores dos pontos (esperas de trabalho): acesos a partir do momento em que começam."""
+    colors = np.where((index < started)[:, None], bright[index], dim[index])
+    if hidden is not None:
+        colors[hidden[index], 3] = 0.0
+    return colors
