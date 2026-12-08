@@ -120,6 +120,7 @@ class MainWindow(QMainWindow):
             recent_files=self._recent.existing,
             save=lambda: self._save(self._editor.text()),
             save_as=lambda: self._save_as(self._editor.text()),
+            export_image=self._export_image,
             close_project=self._reset_to_start,
             quit=self.close,
             apply=lambda: self._apply_edit(self._editor.text()),
@@ -440,6 +441,20 @@ class MainWindow(QMainWindow):
             self._file_watcher.watch(path)
             self._file_label.setText(path.name, str(path))
             self._recent.opened(path)  # o arquivo novo entra nos recentes e reabre ao iniciar
+
+    def _export_image(self) -> None:
+        """salva a vista 3D como está na tela (sem o DRO e o gizmo)."""
+        suggested = self._doc.path.with_suffix(".png") if self._doc.path else Path("g-path.png")
+        path_str, _ = QFileDialog.getSaveFileName(
+            self, tr("dialog_export_image_title"), str(suggested), "PNG (*.png)"
+        )
+        if not path_str:
+            return
+        path = Path(path_str).with_suffix(".png")
+        if not self._viewport.grabFramebuffer().save(str(path), "PNG"):
+            QMessageBox.warning(self, tr("save_error_title"), tr("export_image_error_text").format(path=path))
+            return
+        self._player.set_status(tr("status_saved_at").format(path=path))
 
     def _save_to(self, path: Path, text: str) -> bool:
         try:

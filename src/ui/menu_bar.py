@@ -20,6 +20,7 @@ class MenuHandlers:
     recent_files: Callable[[], list[str]]
     save: Callable[[], None]
     save_as: Callable[[], None]
+    export_image: Callable[[], None]
     close_project: Callable[[], None]
     quit: Callable[[], None]
     apply: Callable[[], None]
@@ -39,6 +40,7 @@ def build_menu_bar(window: QMainWindow, handlers: MenuHandlers) -> None:
     file_menu.addSeparator()
     _add(window, file_menu, "menu_save", handlers.save, SAVE, QKeySequence.StandardKey.Save)
     _add(window, file_menu, "menu_save_as", handlers.save_as, SAVE, QKeySequence.StandardKey.SaveAs)
+    _add(window, file_menu, "menu_export_image", handlers.export_image, shortcut=QKeySequence("Ctrl+E"))
     file_menu.addSeparator()
     _add(window, file_menu, "menu_close_project", handlers.close_project, DISCARD)
     file_menu.addSeparator()
@@ -54,7 +56,7 @@ def build_menu_bar(window: QMainWindow, handlers: MenuHandlers) -> None:
 
 
 def _add(window: QMainWindow, menu: QMenu, text_key: str, handler: Callable[[], None],
-         icon_name: str | None = None, shortcut: QKeySequence.StandardKey | None = None) -> QAction:
+         icon_name: str | None = None, shortcut: QKeySequence | QKeySequence.StandardKey | None = None) -> QAction:
     # a ação pertence à janela, como antes: é o que mantém os atalhos valendo na janela toda
     action = QAction(tr(text_key), window)
     if icon_name is not None:

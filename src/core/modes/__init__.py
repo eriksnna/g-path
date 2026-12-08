@@ -1,4 +1,4 @@
-"""Modos de processo disponíveis e fábrica para criá-los."""
+"""modos de processo disponíveis e fábrica para criá-los."""
 from __future__ import annotations
 
 from core.i18n import tr
@@ -6,11 +6,11 @@ from core.modes.base import ModeCard, ProcessMode, apply_mode
 from core.modes.deposition import BeadSpec, DepositionMode
 from core.modes.machining import MachiningMode
 
-# Chave i18n do nome exibido de cada modo. MachiningMode.name/DepositionMode.name
-# continuam existindo (usados como identificador "canônico", nunca mostrados
-# direto na tela) — quem monta um combo/rótulo pro usuário usa mode_choices()
-# ou mode_display_name() abaixo, que traduzem na hora da chamada (não na
-# importação do módulo, que aconteceria antes do idioma salvo ser carregado).
+""" chave i18n do nome exibido de cada modo. MachiningMode.name/DepositionMode.name 
+continuam existindo (usados como identificador, nunca mostrados
+direto na tela) — quem monta um combo/rótulo pro usuário usa mode_choices()
+ou mode_display_name() abaixo, que traduzem na hora da chamada (não na
+importação do módulo, que aconteceria antes do idioma salvo ser carregado). """
 
 _MODE_LABEL_KEYS = {
     MachiningMode.key: "mode_machining_name",
