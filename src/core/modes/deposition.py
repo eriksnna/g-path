@@ -7,6 +7,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from core.i18n import tr
+from core.layers import depth_levels, layer_indices
 from core.lexer import ERROR, WARNING, Issue
 from core.modes.base import ModeCard, ProcessMode
 from core.parser import Move
@@ -23,6 +24,19 @@ class BeadSpec:
     height: float    # mm, altura do cordão por camada
     density: float   # g/cm³ do material depositado
 
+def arc_starts(active: np.ndarray) -> int:
+    """quantas vezes o arco acende: cada trecho contínuo com o processo ligado conta uma vez."""
+    return int(active[0]) + int(np.count_nonzero(active[1:] & ~active[:-1])) if active.size else 0
+
+
+def interlayer_gaps(toolpath: Toolpath, levels: np.ndarray) -> np.ndarray:
+    """tempo, em s, entre o último depósito de uma camada e o primeiro da camada seguinte."""
+    work = np.flatnonzero(toolpath.is_cut)
+    if levels.size < 2 or work.size < 2:
+        return np.empty(0)
+    layer = layer_indices(toolpath, levels)[work]
+    change = np.flatnonzero(np.diff(layer) != 0)
+    return toolpath.cum_start[work[change + 1]] - toolpath.cum_end[work[change]]
 
 class DepositionMode(ProcessMode):
     key = "deposicao"
@@ -73,6 +87,25 @@ class DepositionMode(ProcessMode):
         ]
         if dots:
             cards.append(ModeCard(tr("card_dots"), str(dots)))
+
+        if bead_length:
+            # em depósito só por pontos, cada ponto é um acendimento: o cartão "Pontos" já diz isso
+            starts = arc_starts(toolpath.active)
+            cards.append(ModeCard(
+                tr("card_arc_starts"), str(starts),
+                tr("detail_avg_bead").format(length=f"{bead_length / starts:.1f}"),
+            ))
+
+        levels = depth_levels(toolpath)
+        gaps = interlayer_gaps(toolpath, levels)
+        if gaps.size:
+            cards.append(ModeCard(
+                tr("card_interlayer"), format_duration(float(gaps.min())),
+                tr("detail_interlayer").format(
+                    avg=format_duration(float(gaps.mean())),
+                    arc=format_duration(arc_time / levels.size),
+                ),
+            ))
         return cards
 
     def deposited_volume(self, bead_length: float, dots: int) -> float:

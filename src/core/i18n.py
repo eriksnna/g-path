@@ -321,6 +321,10 @@ _STRINGS: dict[str, dict[str, str]] = {
     "card_deposited_material": {PT_BR: "Material", EN: "Material", IT: "Materiale"},
     "card_deposition_rate": {PT_BR: "Taxa", EN: "Rate", IT: "Tasso"},
     "card_dots": {PT_BR: "Pontos", EN: "Dots", IT: "Punti"},
+    "card_arc_starts": {PT_BR: "Acendimentos de arco", EN: "Arc starts", IT: "Inneschi d'arco"},
+    "detail_avg_bead": {PT_BR: "cordão médio de {length} mm", EN: "average bead of {length} mm", IT: "cordone medio di {length} mm"},
+    "card_interlayer": {PT_BR: "Pausa entre camadas", EN: "Interlayer pause", IT: "Pausa tra strati"},
+    "detail_interlayer": {PT_BR: "a menor · média {avg} · arco {arc} por camada", EN: "shortest · avg {avg} · arc {arc} per layer", IT: "la più breve · media {avg} · arco {arc} per strato"},
     "detail_arc_time": {PT_BR: "em {time} com arco ligado", EN: "in {time} with arc on", IT: "in {time} con arco acceso"},
 
     # --- dialetos (core/dialect) ---------------------------------------------

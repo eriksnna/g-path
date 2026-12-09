@@ -1,4 +1,5 @@
 import pytest
+import numpy as np
 
 from core.dialect import get_dialect
 from core.lexer import ERROR, WARNING
@@ -85,3 +86,18 @@ def test_summary_labels_exist_for_every_mode():
     for mode in (MachiningMode(), DepositionMode(BEAD)):
         assert set(mode.summary_labels) == cards
         assert all(key in _STRINGS for key in mode.summary_labels.values())
+
+def test_arc_starts_counts_each_continuous_stretch():
+    from core.modes.deposition import arc_starts
+    assert arc_starts(np.array([True, True, False, True, False, False, True])) == 3
+    assert arc_starts(np.array([False, False])) == 0
+
+
+def test_interlayer_gap_between_last_and_first_deposit():
+    from core.layers import depth_levels
+    from core.modes.deposition import interlayer_gaps
+    mode = DepositionMode(BEAD)
+    text = "M8\nG1 X10 F600\nM9\nG04 P30\nG0 Z2\nM8\nG1 X0 F600\nM9"
+    toolpath = Toolpath(applied(text, mode))
+    gaps = interlayer_gaps(toolpath, depth_levels(toolpath))
+    assert gaps.size == 1 and gaps[0] == pytest.approx(30, abs=0.5)
