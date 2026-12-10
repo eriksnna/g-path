@@ -3,6 +3,36 @@
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versionamento [SemVer](https://semver.org/lang/pt-BR/).
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [SemVer](https://semver.org/) versioning.
 
+## [0.4.0-beta] - 2026-12-10
+
+### Português
+
+**Adicionado**
+- Exportar a vista 3D como imagem PNG (Arquivo → Exportar imagem da vista, `Ctrl+E`)
+- Deposição: acendimentos de arco, com o comprimento médio de cordão
+- Deposição: pausa entre camadas (a menor, a média e o tempo de arco por camada)
+- Aviso de pausa entre camadas abaixo de 30 s, por risco de acúmulo de calor
+- Aviso de rápido (`G0`) mergulhando abaixo de Z0 em material ainda não cortado; voltar a um furo já aberto, como nas bicadas do `G83`, não conta
+- Aviso de arco com raio diferente no início e no fim (`I`/`J`)
+
+**Corrigido**
+- Deposição ponto a ponto: as esperas com arco aceso não apareciam na vista 3D; agora são pontos, com cor por profundidade e filtro de camada
+- Ajustes: as mudanças eram aplicadas mesmo sem confirmar; agora há Cancelar e Salvar, com aviso antes de descartar alterações
+
+### English
+
+**Added**
+- Export the 3D view as a PNG image (File → Export view as image, `Ctrl+E`)
+- Deposition: arc starts, with the average bead length
+- Deposition: interlayer pause (shortest, average and arc time per layer)
+- Warning for interlayer pauses under 30 s, due to the risk of heat buildup
+- Warning for rapids (`G0`) plunging below Z0 into uncut material; going back into an already drilled hole, as in `G83` pecks, does not count
+- Warning for arcs with different start and end radius (`I`/`J`)
+
+**Fixed**
+- Dot-by-dot deposition: dwells with the arc on did not show in the 3D view; they are now drawn as dots, with depth coloring and layer filter
+- Settings: changes were applied without confirmation; there are now Cancel and Save buttons, with a prompt before discarding changes
+
 ## [0.3.3-beta] - 2026-11-25
 
 ### Português
