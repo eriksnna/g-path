@@ -505,6 +505,7 @@ class MainWindow(QMainWindow):
                       if self._issues else None)
             self._show_empty(status=status, clear_issues=False)
             return
+
         levels = depth_levels(toolpath)
         self._toolpath = toolpath
         self._layer_controls.set_levels(levels)

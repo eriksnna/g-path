@@ -734,7 +734,7 @@ Novidades:
 
 ### 25/11 — quarta-feira — Adição de dialeto personalizado e lançamento da v0.3.3-beta (~5h)
 
-**Novidade:**
+**Novidades:**
 
 - Dialeto personalizado por perfil
 
@@ -746,3 +746,34 @@ Novidades:
 **Correções:**
 
 - "Salvar como" não colocava o arquivo nos recentes nem reabria ao iniciar
+
+### 01/12 — terça-feira — Ajuste de pequenos detalhes (~2h)
+
+**Alterações:**
+
+- Aplicativo agora é apresentado primariamente em inglês
+
+### 07/12 — segunda-feira — Reta final antes da entrega: Pequenas Correções (~3h)
+
+**Correções:**
+
+- Mudanças de personalização de perfil eram aplicadas mesmo sem confirmar; adicionado cancelar e salvar
+
+### 08/12 — terça-feira e 09/12 — quarta-feira — Adições finais e preparação para a v0.4.0-beta (~5h)
+
+**Novidades:**
+
+- Adicionado deposição ponto a ponto 
+- Adicionado exportação da vista 3D como imagem PNG (Arquivo → Exportar imagem da vista, `Ctrl+E`)
+- Adicionado aviso de pausa entre camadas abaixo de 30s
+
+### 10/12 — quinta-feira — lançamento da v0.4.0-beta (~3h)
+
+**Novidades:**
+
+- Lançamento da v0.4.0-beta
+- Aviso de rápido (`G0`) mergulhando abaixo de Z0 em material ainda não cortado
+
+**Correções:**
+
+- As esperas da deposição ponto a ponto não apareciam na vista 3D
