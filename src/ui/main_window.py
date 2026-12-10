@@ -491,17 +491,20 @@ class MainWindow(QMainWindow):
         moves = apply_mode(result.moves, mode)
 
         self._source_lines = text.splitlines()
-        self._issues = sorted([*result.issues, *mode.validate(moves)], key=lambda i: i.line)
+        toolpath = (Toolpath(moves, rapid_feed=self._profile.rapid_feed, min_feed=self._profile.min_feed)
+                    if moves else None)
+        issues = [*result.issues, *mode.validate(moves)]
+        if toolpath is not None:
+            issues += mode.validate_toolpath(toolpath)
+        self._issues = sorted(issues, key=lambda i: i.line)
         self._issues_panel.show_issues(self._issues)
         self._dialect_suggestion.update(text, self._doc.path, self._profile.dialect_key, self._profile.dialect)
 
-        if not moves:
+        if toolpath is None:
             status = (tr("status_no_moves_see_issues").format(count=len(self._issues))
                       if self._issues else None)
             self._show_empty(status=status, clear_issues=False)
             return
-
-        toolpath = Toolpath(moves, rapid_feed=self._profile.rapid_feed, min_feed=self._profile.min_feed)
         levels = depth_levels(toolpath)
         self._toolpath = toolpath
         self._layer_controls.set_levels(levels)

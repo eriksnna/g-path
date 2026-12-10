@@ -6,6 +6,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from config import MIN_INTERLAYER_PAUSE
 from core.i18n import tr
 from core.layers import depth_levels, layer_indices
 from core.lexer import ERROR, WARNING, Issue
@@ -29,14 +30,20 @@ def arc_starts(active: np.ndarray) -> int:
     return int(active[0]) + int(np.count_nonzero(active[1:] & ~active[:-1])) if active.size else 0
 
 
-def interlayer_gaps(toolpath: Toolpath, levels: np.ndarray) -> np.ndarray:
-    """tempo, em s, entre o último depósito de uma camada e o primeiro da camada seguinte."""
+def layer_changes(toolpath: Toolpath, levels: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """índices do último depósito de cada camada e do primeiro depósito da camada seguinte."""
     work = np.flatnonzero(toolpath.is_cut)
     if levels.size < 2 or work.size < 2:
-        return np.empty(0)
+        empty = np.empty(0, dtype=int)
+        return empty, empty
     layer = layer_indices(toolpath, levels)[work]
     change = np.flatnonzero(np.diff(layer) != 0)
-    return toolpath.cum_start[work[change + 1]] - toolpath.cum_end[work[change]]
+    return work[change], work[change + 1]
+
+def interlayer_gaps(toolpath: Toolpath, levels: np.ndarray) -> np.ndarray:
+    """tempo, em s, entre o último depósito de uma camada e o primeiro da camada seguinte."""
+    last, first = layer_changes(toolpath, levels)
+    return toolpath.cum_start[first] - toolpath.cum_end[last]
 
 class DepositionMode(ProcessMode):
     key = "deposicao"
@@ -64,6 +71,20 @@ class DepositionMode(ProcessMode):
         if layer_issue is not None:
             issues.append(layer_issue)
         return issues
+
+    def validate_toolpath(self, toolpath: Toolpath) -> list[Issue]:
+        last, first = layer_changes(toolpath, depth_levels(toolpath))
+        short = toolpath.cum_start[first] - toolpath.cum_end[last] < MIN_INTERLAYER_PAUSE
+        if not short.any():
+            return []
+        gaps = toolpath.cum_start[first[short]] - toolpath.cum_end[last[short]]
+        return [Issue(
+            int(toolpath.lines[first[short][0]]), WARNING,
+            tr("issue_deposition_short_pause").format(
+                count=int(short.sum()), shortest=format_duration(float(gaps.min())),
+                minimum=format_duration(MIN_INTERLAYER_PAUSE),
+            ),
+        )]
 
     def cards(self, toolpath: Toolpath) -> list[ModeCard]:
         work = toolpath.is_cut

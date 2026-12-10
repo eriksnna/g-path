@@ -321,6 +321,21 @@ _STRINGS: dict[str, dict[str, str]] = {
     "card_deposited_material": {PT_BR: "Material", EN: "Material", IT: "Materiale"},
     "card_deposition_rate": {PT_BR: "Taxa", EN: "Rate", IT: "Tasso"},
     "card_dots": {PT_BR: "Pontos", EN: "Dots", IT: "Punti"},
+    "issue_deposition_short_pause": {
+        PT_BR: "{count} pausa(s) entre camadas abaixo de {minimum} (a menor: {shortest}): risco de acúmulo de calor",
+        EN: "{count} interlayer pause(s) under {minimum} (shortest: {shortest}): risk of heat buildup",
+        IT: "{count} pausa/e tra strati sotto {minimum} (la più breve: {shortest}): rischio di accumulo di calore",
+    },
+    "issue_machining_rapid_plunge": {
+        PT_BR: "Rápido (G0) descendo abaixo de Z0: risco de colisão com a peça",
+        EN: "Rapid (G0) moving down below Z0: risk of crashing into the part",
+        IT: "Rapido (G0) che scende sotto Z0: rischio di collisione con il pezzo",
+    },
+    "issue_arc_radius_mismatch": {
+        PT_BR: "Raio do arco no início ({start} mm) diferente do fim ({end} mm): o controlador pode recusar a linha",
+        EN: "Arc radius at the start ({start} mm) differs from the end ({end} mm): the controller may reject the line",
+        IT: "Raggio dell'arco all'inizio ({start} mm) diverso dalla fine ({end} mm): il controllo può rifiutare la riga",
+    },
     "card_arc_starts": {PT_BR: "Acendimentos de arco", EN: "Arc starts", IT: "Inneschi d'arco"},
     "detail_avg_bead": {PT_BR: "cordão médio de {length} mm", EN: "average bead of {length} mm", IT: "cordone medio di {length} mm"},
     "card_interlayer": {PT_BR: "Pausa entre camadas", EN: "Interlayer pause", IT: "Pausa tra strati"},

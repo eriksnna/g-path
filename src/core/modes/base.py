@@ -37,6 +37,10 @@ class ProcessMode(ABC):
         """problemas específicos do modo. recebe os movimentos já marcados por apply_mode."""
         return []
 
+    def validate_toolpath(self, toolpath: Toolpath) -> list[Issue]:
+        """problemas que dependem do tempo de cada movimento, só conhecido depois do Toolpath."""
+        return []
+
     def cards(self, toolpath: Toolpath) -> list[ModeCard]:
         return []
 

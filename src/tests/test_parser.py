@@ -131,7 +131,15 @@ def test_move_outside_work_area_is_reported_once_per_line():
     assert bounds[0].line == 1
     assert bounds[0].severity == ERROR
 
-
 def test_moves_have_their_source_line():
     result = parse_gcode("G21\n\nG1 X10 F100\nG1 X20 F100")
     assert [m.line for m in result.moves] == [3, 4]
+
+def test_arc_with_mismatched_radius_warns():
+    result = parse_gcode("G1 F100\nG2 X10 Y0 I4 J0")
+    assert any("Raio do arco" in i.message for i in result.issues)
+
+
+def test_arc_with_matching_radius_is_silent():
+    result = parse_gcode("G1 F100\nG2 X10 Y0 I5 J0")
+    assert not any("Raio do arco" in i.message for i in result.issues)

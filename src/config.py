@@ -50,6 +50,7 @@ TIMELINE_STEPS = 1000
 
 # camadas: casas decimais usadas para agrupar profundidades iguais
 LAYER_DECIMALS = 3
+MIN_INTERLAYER_PAUSE = 30.0  # s; abaixo disso, aviso de acúmulo de calor no WAAM
 
 # expansão de sub-rotinas
 MAX_CALL_DEPTH = 10            # níveis de M98 aninhados antes de considerar recursão

@@ -47,6 +47,7 @@ BOUNDS_TOLERANCE = 1e-6
 TWO_PI = 2 * math.pi
 MIN_CHORD = 1e-9          # mm; abaixo disso início e fim do arco são o mesmo ponto
 RADIUS_TOLERANCE = 1e-3   # folga para o arredondamento do pós-processador (0,1% do raio)
+ARC_RADIUS_MISMATCH = 0.01  # mm; diferença mínima entre os raios do início e do fim para avisar
 
 __all__ = [
     "ERROR", "WARNING", "Issue", "Move", "ParseResult", "arc_points",
@@ -394,6 +395,7 @@ class GCodeInterpreter:
                 plane_start[0] + words.get(center_u, 0.0) * self.unit_scale,
                 plane_start[1] + words.get(center_v, 0.0) * self.unit_scale,
             )
+            self._check_arc_radius(plane_start, plane_end, center)
         else:
             raise GCodeError(tr("issue_arc_missing_center").format(letters="/".join(sorted((center_u, center_v)))))
 
@@ -414,6 +416,16 @@ class GCodeInterpreter:
             previous = point
 
     # --- validação ---
+
+    def _check_arc_radius(self, start: tuple[float, float], end: tuple[float, float],
+                          center: tuple[float, float]) -> None:
+        """com I/J, o fim do arco precisa estar à mesma distância do centro que o início."""
+        r_start = math.hypot(start[0] - center[0], start[1] - center[1])
+        r_end = math.hypot(end[0] - center[0], end[1] - center[1])
+        if abs(r_start - r_end) > max(ARC_RADIUS_MISMATCH, r_start * RADIUS_TOLERANCE):
+            self._report(WARNING, tr("issue_arc_radius_mismatch").format(
+                start=f"{r_start:.3f}", end=f"{r_end:.3f}",
+            ))
 
     def _check_feed(self) -> None:
         """avisa uma única vez se o corte começa sem F programado."""

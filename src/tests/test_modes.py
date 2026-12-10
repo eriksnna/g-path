@@ -101,3 +101,34 @@ def test_interlayer_gap_between_last_and_first_deposit():
     toolpath = Toolpath(applied(text, mode))
     gaps = interlayer_gaps(toolpath, depth_levels(toolpath))
     assert gaps.size == 1 and gaps[0] == pytest.approx(30, abs=0.5)
+
+
+def test_rapid_plunge_below_z0_warns_on_its_line():
+    mode = MachiningMode()
+    issues = mode.validate(applied("M3\nG0 Z5\nG0 Z-2\nG1 Z-3 F100\nM5", mode, dialect=GENERIC))
+    assert [i.line for i in issues if "Z0" in i.message] == [3]
+
+
+def test_rapid_above_z0_does_not_warn():
+    mode = MachiningMode()
+    assert mode.validate(applied("M3\nG0 Z5\nG0 Z1\nG1 Z-1 F100\nM5", mode, dialect=GENERIC)) == []
+
+
+def test_peck_drilling_rapid_back_into_hole_does_not_warn():
+    mode = MachiningMode()
+    text = "M3\nG0 Z5\nG99 G83 X10 Y10 Z-12 R1 Q4 F100\nG80\nM5"
+    assert mode.validate(applied(text, mode, dialect=GENERIC)) == []
+
+
+def test_short_interlayer_pause_warns_once_with_count():
+    mode = DepositionMode(BEAD)
+    layer = "M8\nG1 X10 F600\nM9\nG91\nG0 Z2\nG90\nG0 X0\n"
+    toolpath = Toolpath(applied(layer * 3, mode))
+    issues = mode.validate_toolpath(toolpath)
+    assert len(issues) == 1 and issues[0].message.startswith("2 ")
+
+
+def test_long_interlayer_pause_does_not_warn():
+    mode = DepositionMode(BEAD)
+    text = "M8\nG1 X10 F600\nM9\nG04 P60\nG0 Z2\nM8\nG1 X0 F600\nM9"
+    assert mode.validate_toolpath(Toolpath(applied(text, mode))) == []
